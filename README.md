@@ -49,3 +49,40 @@ provider-c -> не ответил
 
 **Этот файл — твой.** Опиши здесь, что получилось, как это запускать и какие
 решения ты принял. Обновление README входит в чеклист каждого merge request'а.
+
+
+## MR1: Один провайдер и модель оффера
+<p style="color: red">Что сделано</p>
+
+<p style="padding-left: 50px; border: 1px solid red">Доменная модель и валидация:</p>
+
+- Реализован record Money с хранением суммы в минимальных единицах - копейки и без double/float.
+- Валидация всех конфигурационных классов (AppConfig, ProviderConfig, ProductConfig) и доменных моделей (Offer, Money) с проверками на null, пустые строки и отрицательные значения.
+
+<p style="padding-left: 50px; border: 1px solid red">HTTP-клиент и Адаптер</p>
+
+- ProviderClient - типизированный клиент на базе java.net.http.HttpClient с настройкой connectTimeout и timeout на запрос.
+- Создан интерфейс ProviderAdapter и его реализация ProviderAAdapter для парсинга специфичного JSON-формата провайдера A.
+- Использован DTO (ProviderAResponse) через Jackson. Пустой JSON ({}) или отсутствие цены возвращают пустой список List.of().
+
+<p style="padding-left: 50px; border: 1px solid red">CLI и обработка ошибок</p>
+
+- DealRadarCommand - реализация CLI на базе picocli с поддержкой флагов --config, --product, --all.
+- Коды возврата программы: 0 (успех), 1 (непредвиденная ошибка), 2 (некорректные аргументы или валидация конфига).
+- Ошибки сетевого запроса или парсинга перехватываются и логируются в консоль, не прерывая обработку остальных товаров.
+
+## Структура проекта (MR1):
+| Файл | О чём |
+| :--- | :--- |
+|Main.java                                  | Точка входа в программу, инициализация picocli.CommandLine                        |
+|cli/DealRadarCommand.java                  | Логика CLI, управление запросами и форматированный вывод в консоль                |
+|config/AppConfig.java                      | Корневая конфигурация с валидацией timeout, retryCount и списков                  |
+|config/ProviderConfig.java                 | Record с валидацией id и url провайдера                                           |
+|config/ProductConfig.java                  | Record с валидацией id и targetPrice товара                                       |
+|model/Money.java                           | Модель с amount (long, копейки) и currency (String)                               |
+|model/Offer.java                           | Доменная модель предложения                                                       |
+|client/ProviderClient.java                 | HTTP-клиент с таймаутами и проверкой статус-кодов (>= 400)                        |
+|adapter/ProviderAdapter.java               | Интерфейс адаптера                                                                |
+|adapter/ProviderAAdapter.java              | Реализация адаптера для формата провайдера A через Jackson DTO                    |
+|mandatory/mr1/ConfigAndProviderTest.java   | Обязательные тесты                                                                |
+|CasesTest.java                             | Свот тесты на граничные условия (пустой JSON, null-валюта, inStock: false)        |
