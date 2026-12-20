@@ -1,9 +1,10 @@
 package academy.dealradar;
 
+import academy.dealradar.cli.CliCommand;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import picocli.CommandLine;
 
-/** Точка входа в Deal Radar. */
 public final class Main {
 
     private static final Logger LOG = LoggerFactory.getLogger(Main.class);
@@ -13,8 +14,7 @@ public final class Main {
     public static void main(String[] args) {
         LOG.debug("Аргументы запуска: {}", String.join(" ", args));
 
-        // TODO: разобрать параметры, опросить провайдеров, выбрать лучшее предложение.
-        System.out.println("Deal Radar — шаблон проекта Т-Академии.");
-        System.out.println("Ничего ещё не реализовано. Начни с README.");
+        int exitCode = new CommandLine(new CliCommand()).execute(args);
+        System.exit(exitCode);
     }
 }
