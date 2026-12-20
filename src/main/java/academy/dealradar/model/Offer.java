@@ -12,22 +12,22 @@ public record Offer(
         int deliveryDays) {
     public Offer {
         if (productId == null || productId.isBlank()) {
-            throw new IllegalArgumentException("productId не можут быть пустым");
+            throw new IllegalArgumentException("productId не может быть пустым");
         }
         if (providerId == null || providerId.isBlank()) {
-            throw new IllegalArgumentException("providerId не можут быть пустым");
+            throw new IllegalArgumentException("providerId не может быть пустым");
         }
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("title не можут быть пустым");
+            throw new IllegalArgumentException("title не можетт быть пустым");
         }
         if (price == null) {
-            throw new IllegalArgumentException("price не можут быть пустым");
+            throw new IllegalArgumentException("price не может быть пустым");
         }
         if (url == null || url.isBlank()) {
-            throw new IllegalArgumentException("url не можут быть пустым");
+            throw new IllegalArgumentException("url не может быть пустым");
         }
         if (deliveryDays < 0) {
-            throw new IllegalArgumentException("diliveryDays не можут быть пустым");
+            throw new IllegalArgumentException("diliveryDays не может быть пустым");
         }
     }
 }

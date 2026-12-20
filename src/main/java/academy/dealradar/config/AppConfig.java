@@ -13,17 +13,17 @@ public record AppConfig(
         if (timeout <= 0) {
             throw new IllegalArgumentException("timeout должен быть > 0");
         }
-        if (timeout < 0) {
+        if (retryCount < 0) {
             throw new IllegalArgumentException("retryCount должен быть >= 0");
         }
         if (currency == null || currency.isBlank()) {
-            throw new IllegalArgumentException("currency не можут быть пустым");
+            throw new IllegalArgumentException("currency не может быть пустым");
         }
         if (providers == null || providers.isEmpty()) {
-            throw new IllegalArgumentException("providers не можут быть пустым");
+            throw new IllegalArgumentException("providers не могут быть пустым");
         }
         if (products == null || products.isEmpty()) {
-            throw new IllegalArgumentException("product не можут быть пустым");
+            throw new IllegalArgumentException("product не могут быть пустым");
         }
     }
 }

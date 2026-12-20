@@ -2,14 +2,16 @@ package academy.dealradar.adapter;
 
 import academy.dealradar.model.Money;
 import academy.dealradar.model.Offer;
-import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.NonNull;
 
 public class ProviderAAdapter implements ProviderAdapter {
     private final ObjectMapper mapper;
+
+    private record ProviderAResponse(
+            String title, Long price, String currency, Integer deliveryDays, Boolean inStock, String link) {}
 
     public ProviderAAdapter(ObjectMapper mapper) {
         this.mapper = mapper;
@@ -19,34 +21,36 @@ public class ProviderAAdapter implements ProviderAdapter {
     public @NonNull List<Offer> parse(
             @NonNull String providerId, @NonNull String productId, @NonNull String jsonResponse) {
         try {
-            JsonNode root = mapper.readTree(jsonResponse);
-            if (root.isMissingNode() || root.isNull() || root.isEmpty()) {
+            ProviderAResponse resp = mapper.readValue(jsonResponse, ProviderAResponse.class);
+
+            if (resp == null || resp.price() == null) {
                 return List.of();
             }
 
-            if (!root.has("price") || root.get("price").asLong(-1) < 0) {
-                throw new IllegalArgumentException("Некорректная цена");
+            if (resp.price() < 0) {
+                throw new IllegalArgumentException("Неккоректная цена");
             }
 
-            long priceMinor = root.get("price").asLong();
-            String currency = root.has("currency") ? root.get("currency").asText("RUB") : "RUB";
-            String title = root.has("title") ? root.get("title").asText(productId) : productId;
-            int deliveryDays =
-                    root.has("deliveryDays") ? root.get("deliveryDays").asInt(0) : 0;
-            boolean available = root.has("inStock") && root.get("inStock").asBoolean();
-            String url = root.has("link") ? root.get("link").asText("") : "";
-
-            if (url.isBlank()) {
-                throw new IllegalArgumentException("URL некорректен");
+            if (resp.link() == null || resp.link().isBlank()) {
+                throw new IllegalArgumentException("Неккоректный url");
             }
 
-            List<Offer> offers = new ArrayList<>();
-            offers.add(new Offer(
-                    productId, providerId, title, new Money(priceMinor, currency), url, available, deliveryDays));
-            return offers;
+            String currency = resp.currency() != null ? resp.currency() : "RUB";
+            String title = resp.title() != null ? resp.title() : productId;
+            int deliveryDays = resp.deliveryDays() != null ? resp.deliveryDays() : 0;
+            boolean available = resp.inStock() != null && resp.inStock();
+
+            return List.of(new Offer(
+                    productId,
+                    providerId,
+                    title,
+                    new Money(resp.price(), currency),
+                    resp.link(),
+                    available,
+                    deliveryDays));
         } catch (IllegalArgumentException e) {
             throw e;
-        } catch (Exception e) {
+        } catch (JsonProcessingException e) {
             throw new RuntimeException("Ошибка при парсинге в ProviderAAdapter - " + e.getMessage());
         }
     }
