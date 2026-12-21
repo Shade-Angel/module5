@@ -77,10 +77,9 @@ public final class DealRadarService {
             return future.get();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            ;
             return ProviderResult.failed(providerId, "Ожидание результат было прервано.");
         } catch (ExecutionException e) {
-            return ProviderResult.failed(providerId, errorText((e.getCause())));
+            return ProviderResult.failed(providerId, errorText(e.getCause()));
         }
     }
 

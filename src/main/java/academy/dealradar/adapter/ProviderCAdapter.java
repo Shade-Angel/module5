@@ -17,7 +17,7 @@ public class ProviderCAdapter implements ProviderAdapter {
 
     private record COffer(
             String caption,
-            @JsonProperty("price_rub") Long priceRub,
+            @JsonProperty("price_rub_minor") Long priceRub,
             @JsonProperty("in_stock") Boolean inStock,
             @JsonProperty("delivery_days") Integer deliveryDays,
             String deeplink) {}
