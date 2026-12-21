@@ -1,16 +1,5 @@
 package academy.dealradar.service;
 
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-
-import org.jspecify.annotations.Nullable;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import academy.dealradar.adapter.AdapterParseException;
 import academy.dealradar.adapter.ProviderAdapter;
 import academy.dealradar.adapter.ProviderAdapters;
@@ -20,6 +9,14 @@ import academy.dealradar.config.AppConfig;
 import academy.dealradar.config.ProviderConfig;
 import academy.dealradar.model.Offer;
 import academy.dealradar.model.ProviderError;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import org.jspecify.annotations.Nullable;
 
 public final class DealRadarService {
     private final AppConfig config;
@@ -35,10 +32,10 @@ public final class DealRadarService {
     public SearchResult search(String productId) {
         List<Offer> offers = new ArrayList<>();
         List<ProviderError> errors = new ArrayList<>();
-        for(ProviderResult result : fetchAll(productId)) {
+        for (ProviderResult result : fetchAll(productId)) {
             offers.addAll(result.offers());
             ProviderError error = result.error();
-            if(error != null) {
+            if (error != null) {
                 errors.add(error);
             }
         }
@@ -49,11 +46,11 @@ public final class DealRadarService {
         try (var exucutor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<ProviderConfig> providers = config.providers();
             List<Future<ProviderResult>> futures = new ArrayList<>();
-            for(ProviderConfig provider : providers) {
+            for (ProviderConfig provider : providers) {
                 futures.add(exucutor.submit(() -> fetchOne(provider, productId)));
             }
-            List<ProviderResult> results = new  ArrayList<>();
-            for(int i = 0; i < providers.size(); i++) {
+            List<ProviderResult> results = new ArrayList<>();
+            for (int i = 0; i < providers.size(); i++) {
                 results.add(awaitResult(providers.get(i).id(), futures.get(i)));
             }
             return results;
@@ -79,15 +76,16 @@ public final class DealRadarService {
         try {
             return future.get();
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();;
+            Thread.currentThread().interrupt();
+            ;
             return ProviderResult.failed(providerId, "Ожидание результат было прервано.");
         } catch (ExecutionException e) {
-            return  ProviderResult.failed(providerId, errorText((e.getCause())));
+            return ProviderResult.failed(providerId, errorText((e.getCause())));
         }
     }
 
     private static String errorText(@Nullable Throwable error) {
-        if(error == null) {
+        if (error == null) {
             return "Неизвестная ошибка";
         }
         String message = error.getMessage();
