@@ -33,7 +33,7 @@ public class ProviderClient {
 
         HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         if (response.statusCode() >= HTTP_ERROR) {
-            throw new IOException("HTTP ошибка " + response.statusCode());
+            throw new ProviderHttpException(response.statusCode());
         }
         return response.body();
     }

@@ -48,10 +48,8 @@ public class ProviderAAdapter implements ProviderAdapter {
                     resp.link(),
                     available,
                     deliveryDays));
-        } catch (IllegalArgumentException e) {
-            throw e;
         } catch (JsonProcessingException e) {
-            throw new RuntimeException("Ошибка при парсинге в ProviderAAdapter - " + e.getMessage());
+            throw new AdapterParseException("Ошибка при парсинге в ProviderAAdapter - " + e.getMessage(), e);
         }
     }
 }
