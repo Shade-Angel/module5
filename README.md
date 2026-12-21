@@ -86,3 +86,46 @@ provider-c -> не ответил
 |adapter/ProviderAAdapter.java              | Реализация адаптера для формата провайдера A через Jackson DTO                    |
 |mandatory/mr1/ConfigAndProviderTest.java   | Обязательные тесты                                                                |
 |CasesTest.java                             | Свот тесты на граничные условия (пустой JSON, null-валюта, inStock: false)        |
+
+
+<br>
+# MR2: Три провайдера, адаптеры, устойчивость
+
+<p style="color: red">Что сделано</p>
+
+<p style="padding-left: 50px; border: 1px solid red">Адаптеры под три формата:</p>
+
+- `ProviderBAdapter` - новый адаптер формата B с массивом items и вложенными cost/shipping
+- `ProviderCAdapter` - новый адаптер C, массив offers в snake_case (`@JsonProperty`), цены сразу в копейках
+- `ProviderAdapters` - лист провайдеров, нужен для свободного добавления других новых провайдеров
+- `AdapterParseException` - единая ошибка разбора, где битый JSON уходит в providerErrors и не роняет программу
+
+<p style="padding-left: 50px; border: 1px solid red">Устойчивость:</p>
+
+- `ProviderHttpException` IOException со статус-кодом ответа
+- `RetryingProviderClient` retry логика только временных ошибок (429, 5xx), retryCount из конфига
+- `DealRadarService` отвечает за  параллельный опрос всех провайдеров на виртуальных потоках
+- Частичная деградация, ошибка упавшего провайдера фиксируется в `providerErrors`, живые источники работают дальше, запуск успешен (код 0), если жив хотя бы один
+
+<p style="padding-left: 50px; border: 1px solid red">Выбор лучшего предложения:</p>
+
+- Реализуются по правилам и приоритетам только доступные -> нужная валюта -> минимальная цена -> меньший срок доставки -> меньший providerId
+
+## Структура проекта (MR2, новое и изменённое):
+
+| Файл | О чём |
+| :--- | :--- |
+| `adapter/AdapterParseException.java`      | Ошибка разбора ответа провайдера |
+| `adapter/ProviderBAdapter.java`           | Адаптер формата B (items/cost/shipping) |
+| `adapter/ProviderCAdapter.java`           | Адаптер формата C (offers, snake_case) |
+| `adapter/ProviderAdapters.java`           | Реестр адаптеров по id провайдера |
+| `client/ProviderHttpException.java`       | IOException со статус-кодом |
+| `client/RetryingProviderClient.java`      | Retry логика для 429 и 5xx |
+| `model/ProviderError.java`                | Ошибка провайдера для отчёта |
+| `model/OfferSelector.java`                | Правила выбора лучшего оффера |
+| `service/ProviderResult.java`             | Итог опроса одного провайдера |
+| `service/SearchResult.java`               | Итог поиска по товару |
+| `service/DealRadarService.java`           | Параллельный опрос на виртуальных потоках |
+| `cli/DealRadarCommand.java`               | Опрос всех провайдеров, вывод статусов и лучшего оффера, коды 0/1/2 |
+| `mandatory/mr2/...`                       | Обязательные тесты |
+| `Mr2CasesTest.java`                       | Свои тесты каталога, валюты и пустой ответ |
